@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Story Analysis - Agile QA Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .slider-container {
+            margin-top: 5px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .section h3 {
+            color: #333;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .story-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .story-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .story-meta {
+            font-size: 0.9em;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quality-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .quality-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .quality-score {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .overall-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .overall-score h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .overall-score .score {
+            font-size: 3em;
+            font-weight: 700;
+        }
+
+        .refined-story {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #c33;
+            margin: 20px 0;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Agile User Story Analysis</h1>
+            <p class="subtitle">AI-Powered Story Enhancement with Hybrid Search</p>
+        </header>
+
+        <div class="content">
+            <div class="input-section">
+                <label for="storyInput">Enter User Story (Plain Text or JSON):</label>
+                <textarea id="storyInput" placeholder="Enter your user story here...
+
+Example format:
+ID: US-XXX-####
+Title: Your story title
+Description:
+As a [role],
+I want to [action],
+So that [benefit]."></textarea>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="topK">Number of Related Stories:</label>
+                        <input type="number" id="topK" min="1" max="20" value="6">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Vector Search Weight: <span id="vectorWeightValue">70%</span></label>
+                        <div class="slider-container">
+                            <input type="range" id="vectorWeight" min="0" max="100" value="70">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>BM25 Search Weight: <span id="bm25WeightValue">30%</span></label>
+                        <div class="slider-container">
+                            <input type="range" id="bm25Weight" min="0" max="100" value="30">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="analyzeBtn" onclick="analyzeStory()">🚀 Analyze Story</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your user story... This may take a moment.</p>
+            </div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Update weight displays
+        const vectorSlider = document.getElementById('vectorWeight');
+        const bm25Slider = document.getElementById('bm25Weight');
+        const vectorValue = document.getElementById('vectorWeightValue');
+        const bm25Value = document.getElementById('bm25WeightValue');
+
+        vectorSlider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            vectorValue.textContent = value + '%';
+            bm25Slider.value = 100 - value;
+            bm25Value.textContent = (100 - value) + '%';
+        });
+
+        bm25Slider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            bm25Value.textContent = value + '%';
+            vectorSlider.value = 100 - value;
+            vectorValue.textContent = (100 - value) + '%';
+        });
+
+        async function analyzeStory() {
+            const storyInput = document.getElementById('storyInput').value.trim();
+            const topK = document.getElementById('topK').value;
+            const vectorWeight = parseInt(vectorSlider.value) / 100;
+            const bm25Weight = parseInt(bm25Slider.value) / 100;
+
+            if (!storyInput) {
+                alert('Please enter a user story to analyze.');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        story: storyInput,
+                        topK: parseInt(topK),
+                        vectorWeight,
+                        bm25Weight,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+
+                displayResults(data);
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="error">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('results').style.display = 'block';
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            let html = `
+                <div class="section">
+                    <h2>📝 1. Normalized User Story</h2>
+                    ${data.normalizedStory.normalizationSteps ? `
+                    <div class="story-card" style="background: #e8f4f8; border-left-color: #2196F3;">
+                        <h3>✨ Normalization Process:</h3>
+                        <p>${data.normalizedStory.normalizationSteps}</p>
+                    </div>
+                    ` : ''}
+                    <div class="story-card">
+                        <h3>Structured Format:</h3>
+                        <pre>${JSON.stringify(data.normalizedStory.structured, null, 2)}</pre>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🔍 2. Related Stories</h2>
+                    <p><strong>Found ${data.relatedStories.length} related stories using hybrid search:</strong></p>
+                    <div style="background: #e3f2fd; padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 0.9em;">
+                        <strong>ℹ️ About Scores:</strong> Scores are normalized to 0-1 range for comparison. 
+                        <strong>1.0</strong> = most relevant in this result set, 
+                        <strong>0.0</strong> = least relevant (but still retrieved as related). 
+                        All stories shown are relevant to your input.
+                    </div>
+            `;
+
+            data.relatedStories.forEach((result, index) => {
+                const story = result.story;
+                const title = story.title || story.Title || 'Untitled Story';
+                const storyId = story.id || story.story_id || story.storyId || story.ID || 'Not Available';
+                const priority = story.priority || story.Priority || 'Not Specified';
+                
+                // Better score explanation
+                let scoreExplanation = 'Normalized hybrid relevance score (0-1 range, where 1.0 = most relevant in this result set)';
+                if (result.score === 1) {
+                    scoreExplanation = 'Highest relevance among retrieved stories';
+                } else if (result.score === 0) {
+                    scoreExplanation = 'Lowest relevance among retrieved stories (but still relevant enough to be retrieved)';
+                }
+                
+                html += `
+                    <div class="story-card">
+                        <div class="story-title">
+                            ${index + 1}. ${title}
+                        </div>
+                        <div class="story-meta">
+                            <span class="score-badge" title="${scoreExplanation}">
+                                Hybrid: ${result.score.toFixed(3)}
+                            </span>
+                            ${result.vectorScore !== undefined && result.vectorScore > 0 ? 
+                                `<span class="score-badge" style="background: #4CAF50;" title="Vector semantic similarity (normalized 0-1)">Vector: ${result.vectorScore.toFixed(3)}</span>` : ''}
+                            ${result.bm25Score !== undefined && result.bm25Score > 0 ? 
+                                `<span class="score-badge" style="background: #FF9800;" title="BM25 keyword matching (normalized 0-1)">BM25: ${result.bm25Score.toFixed(3)}</span>` : ''}
+                        </div>
+                        <div class="story-meta">
+                            <strong>ID:</strong> ${storyId} | 
+                            <strong>Priority:</strong> ${priority}
+                        </div>
+                        ${story.description ? `<p style="margin-top: 10px;">${story.description}</p>` : ''}
+                        ${story.acceptanceCriteria ? `
+                            <div style="margin-top: 10px;">
+                                <strong>Acceptance Criteria:</strong>
+                                ${Array.isArray(story.acceptanceCriteria) ? `
+                                    <ul style="margin: 5px 0 0 20px;">
+                                        ${story.acceptanceCriteria.map(ac => `<li>${ac}</li>`).join('')}
+                                    </ul>
+                                ` : `<p style="margin: 5px 0 0 0;">${story.acceptanceCriteria}</p>`}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            // Quality Score Section
+            const q = data.qualityScore;
+            html += `
+                <div class="section">
+                    <h2>⭐ 3. Story Quality Evaluation</h2>
+                    
+                    <div class="overall-score">
+                        <h3>Overall Quality Score</h3>
+                        <div class="score">${q.overall}/100</div>
+                    </div>
+
+                    <div class="quality-grid">
+                        <div class="quality-item">
+                            <div class="quality-label">Clarity</div>
+                            <div class="quality-score">${q.clarity}/20</div>
+                        </div>
+                        <div class="quality-item">
+                            <div class="quality-label">Completeness</div>
+                            <div class="quality-score">${q.completeness}/20</div>
+                        </div>
+                        <div class="quality-item">
+                            <div class="quality-label">Business Value</div>
+                            <div class="quality-score">${q.businessValueAlignment}/20</div>
+                        </div>
+                        <div class="quality-item">
+                            <div class="quality-label">Testability</div>
+                            <div class="quality-score">${q.testability}/20</div>
+                        </div>
+                        <div class="quality-item">
+                            <div class="quality-label">Technical Feasibility</div>
+                            <div class="quality-score">${q.technicalFeasibility}/20</div>
+                        </div>
+                    </div>
+
+                    <div class="story-card">
+                        <h3>Rationale:</h3>
+                        <p>${q.rationale}</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>✨ 4. Refined User Story</h2>
+                    <div class="refined-story">${data.refinedStory}</div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
